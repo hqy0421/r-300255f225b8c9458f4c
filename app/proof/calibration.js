@@ -28,7 +28,7 @@ export function calibrationMark() {
     ]),
     node("div", { class: "calibration-help" }, [
       text("strong", "核尺"),
-      text("span", "打印后量取标尺两端，核对是否按实物尺寸出图。")
+      text("span", "打印后量取标尺两端，核对是否按实物尺寸出图；图上横距用主断面内的图尺对照。")
     ])
   ]);
 }
@@ -38,7 +38,7 @@ export function proofChecklist(sheet, paper, settings) {
   const items = [
     [`底图 ${sheet.code}`, sheet.name],
     ["样张标注区", routing],
-    ["纸面校核", `${paper.label} · 查对页边和标尺`]
+    ["纸面校核", `${paper.label} · 查对页边、核尺与图尺`]
   ];
   return node("details", { class: "proof-checklist" }, [
     text("summary", "印前检查"),

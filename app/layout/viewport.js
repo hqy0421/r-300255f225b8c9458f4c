@@ -16,6 +16,16 @@ function stage(name, caption) {
   return { element, host, projection, size, plate: null, sheet: null, name };
 }
 
+function centerAnchor(host, projection) {
+  const hostBox = host.getBoundingClientRect();
+  const frame = projection.getBoundingClientRect();
+  if (!frame.width || !frame.height) return null;
+  return {
+    x: (hostBox.left + host.clientWidth / 2 - frame.left) / frame.width,
+    y: (hostBox.top + host.clientHeight / 2 - frame.top) / frame.height
+  };
+}
+
 function project(station, settings, selection, selectedNote) {
   const sheet = findSheet(settings.sheet);
   if (station.sheet !== sheet.id) {
@@ -55,6 +65,19 @@ export class Bench {
   locateNote() {
     const detail = this.main.plate?.note.element;
     detail?.focus({ preventScroll: true });
+  }
+
+  captureCenter() {
+    return centerAnchor(this.main.host, this.main.projection);
+  }
+
+  recenter(anchor) {
+    if (!anchor) return;
+    const host = this.main.host;
+    const hostBox = host.getBoundingClientRect();
+    const frame = this.main.projection.getBoundingClientRect();
+    host.scrollLeft += frame.left + anchor.x * frame.width - hostBox.left - host.clientWidth / 2;
+    host.scrollTop += frame.top + anchor.y * frame.height - hostBox.top - host.clientHeight / 2;
   }
 
   get stageHost() {

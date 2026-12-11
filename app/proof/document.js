@@ -42,7 +42,7 @@ function sheetRegion(group, sheet) {
       text("span", group.code),
       text("h3", group.name)
     ]),
-    createPlot(sheet, { small: group.id === "side", label: group.name })
+    createPlot(sheet, { small: group.id === "side", label: group.name, scaleBar: group.id === "drawing" })
   ];
   if (group.notes.length) {
     items.push(node("table", { class: "print-notes", "aria-label": `${group.name}注记` }, [

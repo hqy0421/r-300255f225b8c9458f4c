@@ -74,7 +74,32 @@ function plotStations(sheet, layout, points) {
   });
 }
 
-export function createPlot(sheet, { small = false, label } = {}) {
+export function scaleBarLayout(span, plotWidth) {
+  const distance = [50, 40, 20, 10].find(value => value <= span * 0.35) ?? 10;
+  return { distance, length: round(distance / span * plotWidth, 2) };
+}
+
+function scaleBarGroup(sheet, layout) {
+  const { distance, length } = scaleBarLayout(sheet.span, layout.plotWidth);
+  const end = layout.right - 6;
+  const start = round(end - length, 2);
+  const y = layout.top + 18;
+  const ticks = [0, 0.25, 0.5, 0.75, 1].map(fraction => {
+    const x = round(start + fraction * length, 2);
+    const height = fraction % 0.5 === 0 ? 5 : 2.5;
+    return svgNode("line", { x1: x, y1: y, x2: x, y2: y - height, class: "plot-scale-tick" });
+  });
+  return svgNode("g", { class: "plot-scale", "data-scale-metres": distance }, [
+    svgNode("line", { x1: start, y1: y, x2: end, y2: y, class: "plot-scale-line" }),
+    ...ticks,
+    positionText("0", start, y - 8, "middle"),
+    positionText(`${distance / 2}`, round(start + length / 2, 2), y - 8, "middle"),
+    positionText(`${distance} m`, end, y - 8, "middle"),
+    positionText("图尺", start - 5, y + 3, "end")
+  ]);
+}
+
+export function createPlot(sheet, { small = false, label, scaleBar = false } = {}) {
   const layout = coordinates(small ? dimensions.narrow : dimensions.wide);
   const points = small ? sheet.section : sheet.profile;
   return svgNode("svg", {
@@ -85,6 +110,7 @@ export function createPlot(sheet, { small = false, label } = {}) {
   }, [
     grid(sheet, layout, small),
     ...plotProfile(points, layout),
-    ...plotStations(sheet, layout, points)
+    ...plotStations(sheet, layout, points),
+    ...(scaleBar && !small ? [scaleBarGroup(sheet, layout)] : [])
   ]);
 }

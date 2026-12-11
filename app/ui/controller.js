@@ -51,6 +51,10 @@ export class Desk {
   }
 
   render() {
+    const zoom = this.workspace.settings.zoom;
+    const anchor = this.renderedZoom === undefined || this.renderedZoom === zoom
+      ? null
+      : this.bench.captureCenter();
     const frame = this.bench.sync(this.workspace);
     this.controls.update(this.workspace, this.runner.running);
     this.monitor.attach(frame, this.bench.stageHost);
@@ -58,6 +62,8 @@ export class Desk {
     if (this.proof && !this.proof.element.hidden && !this.runner.running) {
       this.proof.update(this.workspace.settings, this.workspace.lastSignature);
     }
+    this.renderedZoom = zoom;
+    if (anchor) this.bench.recenter(anchor);
     return frame;
   }
 

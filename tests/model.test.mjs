@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { findSheet } from "../app/model/catalog.js";
 import { defaultSettings } from "../app/model/settings.js";
 import { Workspace } from "../app/model/workspace.js";
+import { scaleBarLayout } from "../app/layout/plot.js";
 import { changedBoxes, relativeIntersection } from "../app/measure/geometry.js";
 import { fitPaper, paperFor, proofGroups } from "../app/proof/paper.js";
 import { assessTrial, compareTrials } from "../app/trials/comparison.js";
@@ -65,6 +66,13 @@ test("paper dimensions are independent of requested workspace width", () => {
   assert.equal(result.height, 190);
   assert.equal(result.ratio, 96.8);
   assert.equal(proofGroups(findSheet("channel"), settings)[0].notes.length, 6);
+});
+
+test("graphic scale layout keeps round section distances proportional to the plot axis", () => {
+  assert.deepEqual(scaleBarLayout(140, 646), { distance: 40, length: 184.57 });
+  assert.deepEqual(scaleBarLayout(160, 646), { distance: 50, length: 201.88 });
+  const { distance, length } = scaleBarLayout(140, 646);
+  assert.ok(Math.abs(length / 646 * 140 - distance) < 0.002);
 });
 
 test("physical intersection is non-negative and box size changes keep their identity", () => {

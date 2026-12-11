@@ -228,6 +228,12 @@
   stroke-width: 1.1;
 }
 
+.plot-scale-line,
+.plot-scale-tick {
+  stroke: #243f35;
+  stroke-width: 1.2;
+}
+
 .annotation-slot:not(:empty) {
   display: grid;
   gap: 6px;
